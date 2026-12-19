@@ -149,11 +149,11 @@
   .lineup li.hl{font-weight:800}
   .lineup li.hl::before{background:var(--team-a);width:9px;height:9px}
   /* Fun fact dal taccuino: nascosti dietro il tasto "Commento" */
-  .comment-btn{margin-top:12px;display:inline-flex;align-items:center;gap:7px;cursor:pointer;
+  .comment-btn{margin-top:10px;min-height:32px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;
     border:1.5px solid var(--gold);background:transparent;color:var(--gold-deep);
-    border-radius:999px;padding:7px 14px;font-size:14.5px;font-weight:700;line-height:1}
-  .comment-btn .ico{width:16px;height:16px}
-  .comment-btn::after{content:"";width:7px;height:7px;flex:none;
+    border-radius:999px;padding:5px 11px;font-size:13px;font-weight:700;line-height:1}
+  .comment-btn .ico{width:14px;height:14px}
+  .comment-btn::after{content:"";width:6px;height:6px;flex:none;
     border-right:2px solid currentColor;border-bottom:2px solid currentColor;
     transform:rotate(45deg) translateY(-1px);transition:transform .18s ease}
   .comment-btn[aria-expanded="true"]{background:var(--gold);color:var(--gold-ink)}
@@ -381,7 +381,7 @@
   };
   var MATCHES = [
     { date:"2026-12-09", scoreA:3, scoreB:2,
-      note:"Squadre squilibrate, ma tanto sacrificio. Decisivo il gol sbagliato a porta vuota da Enrico. Alfonso, partita sontuosa.",
+      note:"Tanto sacrificio. Decisivo il gol sbagliato a porta vuota da Enrico. Alfonso, partita sontuosa.",
       teamA:["gianluca","kebab","scotch","giacomo","gabriele","scapin"],
       teamB:["cascone","amicoPiva","piva","enrico","khalifa","alfonso"] },
     { date:"2026-11-25", scoreA:5, scoreB:3,
