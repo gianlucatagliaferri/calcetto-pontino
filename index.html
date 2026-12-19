@@ -148,6 +148,21 @@
   @media (prefers-color-scheme: dark){.lineup li::before{background:var(--gold)}}
   .lineup li.hl{font-weight:800}
   .lineup li.hl::before{background:var(--team-a);width:9px;height:9px}
+  /* Fun fact dal taccuino: nascosti dietro il tasto "Commento" */
+  .comment-btn{margin-top:12px;display:inline-flex;align-items:center;gap:7px;cursor:pointer;
+    border:1.5px solid var(--gold);background:transparent;color:var(--gold-deep);
+    border-radius:999px;padding:7px 14px;font-size:14.5px;font-weight:700;line-height:1}
+  .comment-btn .ico{width:16px;height:16px}
+  .comment-btn::after{content:"";width:7px;height:7px;flex:none;
+    border-right:2px solid currentColor;border-bottom:2px solid currentColor;
+    transform:rotate(45deg) translateY(-1px);transition:transform .18s ease}
+  .comment-btn[aria-expanded="true"]{background:var(--gold);color:var(--gold-ink)}
+  .comment-btn[aria-expanded="true"]::after{transform:rotate(225deg) translateY(-1px)}
+  .comment-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  @media (prefers-reduced-motion: reduce){.comment-btn::after{transition:none}}
+  .match-note{margin-top:10px;padding:12px 14px;border-radius:14px;
+    background:var(--surface2);border:1px dashed var(--gold)}
+  .match-note p{margin:0;font-size:15.5px;line-height:1.5}
   .empty{display:none;text-align:center;color:var(--muted);padding:34px 16px;background:var(--surface);
     border:1px dashed var(--line);border-radius:20px;font-size:16px}
 
@@ -226,6 +241,12 @@
       <path d="M12 7.6 15.9 10.4 14.4 15H9.6L8.1 10.4Z" fill="currentColor"/>
       <path d="M12 2.8v4.8M20.6 8.6l-4.7 1.8M17.2 19.4 14.4 15M6.8 19.4 9.6 15M3.4 8.6l4.7 1.8"
         fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-note" viewBox="0 0 24 24">
+      <path d="M6 3.5h11.5A1.5 1.5 0 0 1 19 5v14a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 19V5A1.5 1.5 0 0 1 6 3.5Z"
+        fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4.5" fill="none" stroke="currentColor"
+        stroke-width="1.8" stroke-linecap="round"/>
     </symbol>
     <symbol id="icon-trophy" viewBox="0 0 24 24">
       <path d="M7 4h10v5a5 5 0 0 1-10 0Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
@@ -329,8 +350,9 @@
 <script>
   // Partite vere, dalla più recente alla prima.
   // In classifica nome e cognome completi; nelle squadre nome o soprannome (short).
-  // scoreA/scoreB solo per le partite di cui si ricorda il punteggio;
+  // scoreA/scoreB per le partite di cui si ricorda il punteggio;
   // per le altre si indica solo winner: "A" (Squadra 1), "B" (Squadra 2) o "draw".
+  // note: i fun fact segnati sul taccuino, quando ci sono.
   var PLAYERS = {
     gianluca:     { full:"Gianluca Tagliaferri",   short:"Gianluca" },
     scotch:       { full:"Alessandro Scoccianti",  short:"Scotch" },
@@ -359,27 +381,30 @@
   };
   var MATCHES = [
     { date:"2026-12-09", scoreA:3, scoreB:2,
+      note:"Squadre squilibrate, ma tanto sacrificio. Decisivo il gol sbagliato a porta vuota da Enrico. Alfonso, partita sontuosa.",
       teamA:["gianluca","kebab","scotch","giacomo","gabriele","scapin"],
       teamB:["cascone","amicoPiva","piva","enrico","khalifa","alfonso"] },
     { date:"2026-11-25", scoreA:5, scoreB:3,
+      note:"Partitone di Gabriele e gol di Enrico da centrocampo.",
       teamA:["gianluca","giacomo","scapin","scotch","gabriele","enrico"],
       teamB:["cascone","alfonso","piva","amicoCascone1","amicoCascone2","amicoCascone4"] },
     { date:"2026-11-11", scoreA:5, scoreB:2,
       teamA:["scapin","giacomo","gianluca","scotch","gabriele","alfonso","enrico","iannarelli"],
       teamB:["sasso","cascone","amicoCascone1","amicoCascone2","amicoCascone3","piva","khalifa","farina"] },
     { date:"2026-11-04", scoreA:4, scoreB:3,
+      note:"Grandi gol di Gianluca. E intervento da espulsione di Enrico su Cascone: gamba altezza faccia.",
       teamA:["giacomo","scotch","gianluca","sasso","iannarelli","enrico"],
       teamB:["cascone","khalifa","gabriele","alfonso","piva","farina"] },
-    { date:"2026-10-28", scoreA:2, scoreB:5,
+    { date:"2026-10-28", scoreA:2, scoreB:6,
       teamA:["gianluca","gabriele","scotch","sasso","piva","enrico"],
       teamB:["giacomo","cascone","iannarelli","scapin","khalifa","farina"] },
-    { date:"2026-10-21", winner:"A",
+    { date:"2026-10-21", scoreA:5, scoreB:2,
       teamA:["gianluca","gabriele","scotch","enrico","alfonso","farina"],
       teamB:["cascone","giacomo","iannarelli","piero","piva","tommaso"] },
-    { date:"2026-10-14", winner:"draw",
+    { date:"2026-10-14", scoreA:3, scoreB:3,
       teamA:["giacomo","gabriele","angelo","farina","scotch","enrico"],
       teamB:["cascone","gianluca","piero","alfonso","tommaso","khalifa"] },
-    { date:"2026-10-07", winner:"B",
+    { date:"2026-10-07", scoreA:2, scoreB:8,
       teamA:["giacomo","gabriele","gemello1","gemello2","scotch","farina"],
       teamB:["cascone","gianluca","tommaso","khalifa","enrico","alfonso"] }
   ];
@@ -473,6 +498,8 @@
       }).join("") + '</ul></div>';
   }
 
+  // Quali commenti sono aperti (per data): restano aperti anche filtrando.
+  var openNotes = {};
   var matchesEl = document.getElementById("matches");
   var emptyEl = document.getElementById("empty");
   var statusEl = document.getElementById("filterStatus");
@@ -508,7 +535,16 @@
         '<div class="lineups">' +
           lineupHtml("Squadra 1", m.teamA, aWins, q) +
           lineupHtml("Squadra 2", m.teamB, bWins, q) +
-        '</div></article>';
+        '</div>' +
+        (m.note
+          ? '<button type="button" class="comment-btn" data-note="' + m.date + '"' +
+            ' aria-expanded="' + (openNotes[m.date] ? "true" : "false") + '"' +
+            ' aria-controls="note-' + m.date + '">' +
+            '<svg class="ico" aria-hidden="true"><use href="#icon-note"/></svg>Commento</button>' +
+            '<div class="match-note" id="note-' + m.date + '"' + (openNotes[m.date] ? '' : ' hidden') + '>' +
+            '<p>' + m.note + '</p></div>'
+          : '') +
+        '</article>';
     }).join("");
     emptyEl.style.display = shown.length ? "none" : "block";
     resetBtn.hidden = !q;
@@ -561,6 +597,16 @@
 
   renderMatches("");
 
+  // Tasto "Commento": apre e richiude la nota della partita.
+  matchesEl.addEventListener("click", function(e){
+    var btn = e.target.closest("button[data-note]");
+    if(!btn) return;
+    var date = btn.getAttribute("data-note");
+    openNotes[date] = !openNotes[date];
+    btn.setAttribute("aria-expanded", openNotes[date] ? "true" : "false");
+    var panel = document.getElementById("note-" + date);
+    if(panel) panel.hidden = !openNotes[date];
+  });
   searchEl.addEventListener("input", function(){ renderMatches(searchEl.value); });
   resetBtn.addEventListener("click", function(){
     searchEl.value = "";
