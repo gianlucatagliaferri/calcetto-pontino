@@ -53,7 +53,7 @@
   .pitch{position:absolute;inset:0;width:100%;height:100%;opacity:.16;pointer-events:none}
   .ico{width:20px;height:20px;flex:none}
   .tab .ico{width:22px;height:22px}
-  .demo-note .ico{width:24px;height:24px;margin-top:1px;color:var(--gold)}
+  .hero-note .ico{width:24px;height:24px;margin-top:1px;color:var(--gold)}
   .hero-inner{position:relative;z-index:1;max-width:760px}
   .kicker{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);
     border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;letter-spacing:.02em}
@@ -68,9 +68,9 @@
     margin:16px 0 8px;text-transform:uppercase;letter-spacing:.01em;font-weight:700}
   h1 .accent{color:var(--gold)}
   .hero p{margin:0;font-size:18px;line-height:1.45;color:#f3ddd4;max-width:560px}
-  .demo-note{margin-top:20px;display:flex;gap:10px;align-items:flex-start;background:rgba(217,164,65,.16);
+  .hero-note{margin-top:20px;display:flex;gap:10px;align-items:flex-start;background:rgba(217,164,65,.16);
     border:1px solid rgba(217,164,65,.45);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.45;max-width:640px}
-  .demo-note strong{color:var(--gold)}
+  .hero-note strong{color:var(--gold)}
 
   [hidden]{display:none !important}
   section{margin-top:22px}
@@ -267,9 +267,9 @@
         <polyline points="0,17 150,17 175,8 200,17 240,17 258,26 278,2 298,29 314,17 400,17 425,8 450,17 540,17"
           fill="none" stroke="#d9a441" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
       </svg>
-      <div class="demo-note">
+      <div class="hero-note">
         <svg class="ico" aria-hidden="true"><use href="#icon-ball"/></svg>
-        <span><strong>Per ora sono partite inventate, eh.</strong> Appena arrivano le 8 vere le mettiamo qui — e da lì inizia la guerra dei numeri.</span>
+        <span><strong>Ora sono quelle vere:</strong> 8 partite da ottobre a dicembre, con squadre e vincitori. Da qui inizia la guerra dei numeri.</span>
       </div>
     </div>
   </header>
@@ -326,19 +326,61 @@
 </div>
 
 <script>
-  // Dati di esempio (inventati).
-  // Formato: scoreA/scoreB solo per le partite di cui si ricorda il punteggio;
-  // per le altre si indica solo winner: "A", "B" oppure "draw" (pareggio).
+  // Partite vere, dalla più recente alla prima.
+  // In classifica nome e cognome completi; nelle squadre nome o soprannome (short).
+  // scoreA/scoreB solo per le partite di cui si ricorda il punteggio;
+  // per le altre si indica solo winner: "A" (Squadra 1), "B" (Squadra 2) o "draw".
+  var PLAYERS = {
+    gianluca:     { full:"Gianluca Tagliaferri",   short:"Gianluca" },
+    scotch:       { full:"Alessandro Scoccianti",  short:"Scotch" },
+    gabriele:     { full:"Gabriele Polonio",       short:"Gabriele" },
+    giacomo:      { full:"Giacomo Verdecchia",     short:"Giacomo" },
+    cascone:      { full:"Nicolò Cascone",         short:"Cascone" },
+    alfonso:      { full:"Alfonso Fanelli",        short:"Alfonso" },
+    tommaso:      { full:"Tommaso Iafrate",        short:"Tommaso" },
+    iannarelli:   { full:"Lorenzo Iannarelli",     short:"Lorenzo Iannarelli" },
+    khalifa:      { full:"Khalifa",                short:"Khalifa" },
+    piva:         { full:"Emanuele Piva",          short:"Piva" },
+    sasso:        { full:"Sasso Corrotto",         short:"Sasso Corrotto" },
+    scapin:       { full:"Leonardo Scapin",        short:"Scapin" },
+    kebab:        { full:"Kebab",                  short:"Kebab" },
+    angelo:       { full:"Angelo Testa",           short:"Angelo" },
+    piero:        { full:"Piero Vaiardi",          short:"Piero" },
+    enrico:       { full:"Enrico Gigli",           short:"Enrico" },
+    farina:       { full:"Lorenzo Farina",         short:"Lorenzo Farina" },
+    gemello1:     { full:"Gemello 1",              short:"Gemello 1" },
+    gemello2:     { full:"Gemello 2",              short:"Gemello 2" },
+    amicoCascone1:{ full:"Amico Cascone 1",        short:"Amico Cascone 1" },
+    amicoCascone2:{ full:"Amico Cascone 2",        short:"Amico Cascone 2" },
+    amicoCascone3:{ full:"Amico Cascone 3",        short:"Amico Cascone 3" },
+    amicoCascone4:{ full:"Amico Cascone 4",        short:"Amico Cascone 4" },
+    amicoPiva:    { full:"Amico Piva",             short:"Amico Piva" }
+  };
   var MATCHES = [
-    { date:"2026-12-16", scoreA:7,  scoreB:7,  teamA:["Andrea","Edoardo","Marco","Matteo","Riccardo"],   teamB:["Alessandro","Gabriele","Luca","Simone","Tommaso"] },
-    { date:"2026-12-09", scoreA:10, scoreB:8,  teamA:["Davide","Gabriele","Luca","Marco","Simone"],       teamB:["Edoardo","Federico","Lorenzo","Matteo","Tommaso"] },
-    { date:"2026-12-02", winner:"B",    teamA:["Andrea","Edoardo","Lorenzo","Luca","Marco"],       teamB:["Alessandro","Federico","Matteo","Riccardo","Simone"] },
-    { date:"2026-11-25", winner:"A",    teamA:["Alessandro","Federico","Marco","Riccardo","Simone"],teamB:["Davide","Gabriele","Luca","Matteo","Tommaso"] },
-    { date:"2026-11-18", winner:"draw", teamA:["Andrea","Gabriele","Luca","Marco","Tommaso"],      teamB:["Davide","Edoardo","Lorenzo","Matteo","Simone"] },
-    { date:"2026-11-11", winner:"A",    teamA:["Alessandro","Davide","Edoardo","Gabriele","Marco"],teamB:["Federico","Luca","Matteo","Riccardo","Simone"] },
-    { date:"2026-11-04", winner:"B",    teamA:["Davide","Federico","Lorenzo","Luca","Riccardo"],   teamB:["Andrea","Marco","Matteo","Simone","Tommaso"] },
-    { date:"2026-10-28", winner:"draw", teamA:["Lorenzo","Marco","Matteo","Simone","Tommaso"],      teamB:["Alessandro","Andrea","Edoardo","Gabriele","Luca"] },
-    { date:"2026-10-21", winner:"A",    teamA:["Andrea","Federico","Luca","Marco","Simone"],       teamB:["Alessandro","Davide","Edoardo","Matteo","Tommaso"] }
+    { date:"2026-12-09", scoreA:3, scoreB:2,
+      teamA:["gianluca","kebab","scotch","giacomo","gabriele","scapin"],
+      teamB:["cascone","amicoPiva","piva","enrico","khalifa","alfonso"] },
+    { date:"2026-11-25", winner:"A",
+      teamA:["gianluca","giacomo","scapin","scotch","gabriele","enrico"],
+      teamB:["cascone","alfonso","piva","amicoCascone1","amicoCascone2","amicoCascone4"] },
+    { date:"2026-11-11", winner:"A",
+      teamA:["scapin","giacomo","gianluca","scotch","gabriele","alfonso","enrico","iannarelli"],
+      teamB:["sasso","cascone","amicoCascone1","amicoCascone2","amicoCascone3","piva","khalifa","farina"] },
+    { date:"2026-11-04", winner:"A",
+      teamA:["giacomo","scotch","gianluca","sasso","iannarelli","enrico"],
+      teamB:["cascone","khalifa","gabriele","alfonso","piva","farina"] },
+    { date:"2026-10-28", winner:"B",
+      teamA:["gianluca","gabriele","scotch","sasso","piva","enrico"],
+      teamB:["giacomo","cascone","iannarelli","scapin","khalifa","farina"] },
+    { date:"2026-10-21", winner:"A",
+      teamA:["gianluca","gabriele","scotch","enrico","alfonso","farina"],
+      teamB:["cascone","giacomo","iannarelli","piero","piva","tommaso"] },
+    { date:"2026-10-14", winner:"draw",
+      teamA:["giacomo","gabriele","angelo","farina","scotch","enrico"],
+      teamB:["cascone","gianluca","piero","alfonso","tommaso","khalifa"] },
+    { date:"2026-10-07", winner:"B",
+      teamA:["giacomo","gabriele","gemello1","gemello2","scotch","farina"],
+      teamB:["cascone","gianluca","tommaso","khalifa","enrico","alfonso"] }
   ];
 
   function hasScore(m){
@@ -359,10 +401,11 @@
       var resA = r === "A" ? "won" : (r === "B" ? "lost" : "drawn");
       var resB = r === "B" ? "won" : (r === "A" ? "lost" : "drawn");
       [["teamA",resA],["teamB",resB]].forEach(function(pair){
-        m[pair[0]].forEach(function(name){
-          if(!map[name]) map[name] = {name:name, played:0, won:0, drawn:0, lost:0};
-          map[name].played++;
-          map[name][pair[1]]++;
+        m[pair[0]].forEach(function(id){
+          if(!map[id]) map[id] = {id:id, name:PLAYERS[id].full, short:PLAYERS[id].short,
+            played:0, won:0, drawn:0, lost:0};
+          map[id].played++;
+          map[id][pair[1]]++;
         });
       });
     });
@@ -395,7 +438,7 @@
 
   var standingsEl = document.getElementById("standings");
   standingsEl.innerHTML = qualified.length ? qualified.map(function(p,i){
-    return '<tr data-name="' + p.name + '" tabindex="0" role="button" aria-label="Mostra le partite di ' + p.name + '"' +
+    return '<tr data-id="' + p.id + '" tabindex="0" role="button" aria-label="Mostra le partite di ' + p.name + '"' +
       (i < 3 ? ' class="top"' : '') + '>' +
       '<td class="rank">' + (i+1) + '</td>' +
       '<td class="pname">' + p.name + '</td>' +
@@ -408,17 +451,24 @@
     waitingEl.hidden = false;
     waitingEl.innerHTML = '<h3>Ancora in rodaggio · ≤5 presenze</h3>' +
       '<div class="chips">' + waiting.map(function(p){
-        return '<button type="button" class="chip" data-name="' + p.name + '">' + p.name +
+        return '<button type="button" class="chip" data-id="' + p.id + '">' + p.name +
           ' <span>· ' + p.played + '</span></button>';
       }).join("") + '</div>';
   }
 
   var dateFmt = new Intl.DateTimeFormat("it-IT",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
-  function lineupHtml(title, names, winner, highlight){
+  // La ricerca trova un giocatore per nome completo, cognome o soprannome.
+  function matchesQuery(id, q){
+    if(!q) return false;
+    var p = PLAYERS[id];
+    return p.full.toLowerCase().indexOf(q) !== -1 || p.short.toLowerCase().indexOf(q) !== -1;
+  }
+  function lineupHtml(title, ids, winner, q){
     return '<div class="lineup' + (winner ? " winner" : "") + '"><h3>' + title + '</h3><ul>' +
-      names.map(function(n){
-        var hl = highlight && n.toLowerCase() === highlight.toLowerCase();
-        return '<li' + (hl ? ' class="hl"' : '') + '>' + n + '</li>';
+      ids.map(function(id){
+        var p = PLAYERS[id];
+        var hl = q && (p.full.toLowerCase() === q || p.short.toLowerCase() === q);
+        return '<li' + (hl ? ' class="hl"' : '') + '>' + p.short + '</li>';
       }).join("") + '</ul></div>';
   }
 
@@ -432,7 +482,7 @@
     var q = (filter || "").trim().toLowerCase();
     var shown = MATCHES.filter(function(m){
       if(!q) return true;
-      return m.teamA.concat(m.teamB).some(function(n){ return n.toLowerCase().indexOf(q) !== -1; });
+      return m.teamA.concat(m.teamB).some(function(id){ return matchesQuery(id, q); });
     });
     matchesEl.innerHTML = shown.map(function(m){
       var idx = MATCHES.length - MATCHES.indexOf(m);
@@ -442,21 +492,21 @@
       var d = new Date(m.date + "T12:00:00");
       var head;
       if(hasScore(m)){
-        head = '<div class="score"><span class="team-tag a">Squadra A</span>' +
+        head = '<div class="score"><span class="team-tag a">Squadra 1</span>' +
           '<span class="nums">' + m.scoreA + '<span class="sep">–</span>' + m.scoreB + '</span>' +
-          '<span class="team-tag b">Squadra B</span></div>';
+          '<span class="team-tag b">Squadra 2</span></div>';
       } else {
-        head = aWins ? '<div class="winner-banner a">La spunta la Squadra A</div>'
-             : bWins ? '<div class="winner-banner b">La spunta la Squadra B</div>'
+        head = aWins ? '<div class="winner-banner a">La spunta la Squadra 1</div>'
+             : bWins ? '<div class="winner-banner b">La spunta la Squadra 2</div>'
              : '<div class="winner-banner x">Pareggio, pace per tutti</div>';
       }
       return '<article class="match ' + cls + '">' +
         '<div class="match-date"><span class="d">' + dateFmt.format(d) + '</span>' +
-        '<span class="n">#' + idx + '</span></div>' +
+        '<span class="n">#' + idx + ' · calcio a ' + m.teamA.length + '</span></div>' +
         head +
         '<div class="lineups">' +
-          lineupHtml("Squadra A", m.teamA, aWins, q) +
-          lineupHtml("Squadra B", m.teamB, bWins, q) +
+          lineupHtml("Squadra 1", m.teamA, aWins, q) +
+          lineupHtml("Squadra 2", m.teamB, bWins, q) +
         '</div></article>';
     }).join("");
     emptyEl.style.display = shown.length ? "none" : "block";
@@ -465,7 +515,9 @@
       ? shown.length + (shown.length === 1 ? " partita" : " partite") + " con «" + filter.trim() + "»"
       : "";
     Array.prototype.forEach.call(standingsEl.rows, function(row){
-      row.classList.toggle("selected", !!q && row.getAttribute("data-name").toLowerCase() === q);
+      var p = PLAYERS[row.getAttribute("data-id")];
+      row.classList.toggle("selected", !!q && !!p &&
+        (p.full.toLowerCase() === q || p.short.toLowerCase() === q));
     });
   }
 
@@ -514,7 +566,8 @@
     renderMatches("");
     searchEl.focus();
   });
-  function pickPlayer(name){
+  function pickPlayer(id){
+    var name = PLAYERS[id].full;
     if(searchEl.value.trim().toLowerCase() === name.toLowerCase()){
       searchEl.value = ""; renderMatches("");
     } else {
@@ -524,17 +577,17 @@
     }
   }
   standingsEl.addEventListener("click", function(e){
-    var row = e.target.closest("tr[data-name]");
-    if(row) pickPlayer(row.getAttribute("data-name"));
+    var row = e.target.closest("tr[data-id]");
+    if(row) pickPlayer(row.getAttribute("data-id"));
   });
   waitingEl.addEventListener("click", function(e){
-    var chip = e.target.closest("button[data-name]");
-    if(chip) pickPlayer(chip.getAttribute("data-name"));
+    var chip = e.target.closest("button[data-id]");
+    if(chip) pickPlayer(chip.getAttribute("data-id"));
   });
   standingsEl.addEventListener("keydown", function(e){
     if(e.key !== "Enter" && e.key !== " ") return;
-    var row = e.target.closest("tr[data-name]");
-    if(row){ e.preventDefault(); pickPlayer(row.getAttribute("data-name")); }
+    var row = e.target.closest("tr[data-id]");
+    if(row){ e.preventDefault(); pickPlayer(row.getAttribute("data-id")); }
   });
 </script>
 </body>
