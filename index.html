@@ -185,6 +185,67 @@
   [hidden]{display:none !important}
   section{margin-top:22px}
 
+  /* ---------- Countdown al prossimo mercoledì ---------- */
+  .countdown{position:relative;overflow:hidden;margin-top:22px;border-radius:22px;
+    color:#fdf3e7;padding:22px 24px 20px;box-shadow:var(--shadow);
+    border:1px solid rgba(217,164,65,.55);
+    background:
+      radial-gradient(ellipse 70% 90% at 88% 0%,rgba(217,164,65,.22),rgba(217,164,65,0) 60%),
+      repeating-linear-gradient(90deg,rgba(255,255,255,.04) 0 76px,rgba(0,0,0,.05) 76px 152px),
+      linear-gradient(135deg,#380b14 0%,#5c1420 58%,#822433 100%);
+    animation:riseIn .6s cubic-bezier(.22,1,.36,1) both}
+  .intro-playing .countdown{animation-delay:1s}
+  .countdown::after{content:"";position:absolute;inset:7px;border:1px solid rgba(217,164,65,.35);
+    border-radius:16px;pointer-events:none}
+  .cd-row{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;
+    gap:22px;flex-wrap:wrap}
+  .cd-eyebrow{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:var(--gold)}
+  .cd-title{font-family:"Barlow Condensed",sans-serif;font-size:34px;font-weight:700;line-height:1.05;
+    text-transform:uppercase;letter-spacing:.02em;margin-top:4px}
+  .cd-date{color:#f3ddd4;font-size:16px;margin-top:5px}
+  .cd-date::first-letter{text-transform:uppercase}
+  .cd-units{display:flex;gap:10px}
+  .cd-unit{min-width:82px;text-align:center;padding:12px 10px 10px;border-radius:16px;
+    background:rgba(24,4,9,.42);border:1px solid rgba(217,164,65,.45);
+    box-shadow:inset 0 1px 0 rgba(255,233,168,.25)}
+  .cd-num{display:block;font-family:"Barlow Condensed",sans-serif;font-size:52px;font-weight:700;
+    line-height:1;font-variant-numeric:tabular-nums}
+  .cd-num.tick{animation:cdTick .45s cubic-bezier(.22,1,.36,1)}
+  @keyframes cdTick{0%{transform:translateY(-7px);opacity:.25}100%{transform:none;opacity:1}}
+  .cd-lbl{display:block;margin-top:5px;font-size:12px;font-weight:700;text-transform:uppercase;
+    letter-spacing:.14em;color:#e9cdbd}
+  .cd-foot{position:relative;z-index:1;margin-top:16px;padding-top:14px;
+    border-top:1px solid rgba(217,164,65,.3);color:#f3ddd4;font-size:15.5px}
+  .cd-foot strong{color:var(--gold)}
+
+  /* ---------- Leggende: bacheca dei record ---------- */
+  .legends{margin-top:26px;border-radius:22px;padding:22px;background:var(--surface);
+    border:1.5px solid var(--gold);box-shadow:var(--shadow),inset 0 0 0 5px var(--surface),
+    inset 0 0 0 6.5px rgba(217,164,65,.45)}
+  .legends-head{text-align:center;margin-bottom:18px}
+  .legends-orn{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:8px}
+  .legends-orn::before,.legends-orn::after{content:"";height:1px;width:min(110px,24vw);
+    background:linear-gradient(90deg,transparent,var(--gold))}
+  .legends-orn::after{background:linear-gradient(90deg,var(--gold),transparent)}
+  .legends-orn i{width:8px;height:8px;background:var(--gold);transform:rotate(45deg);flex:none}
+  .legends-head h3{margin:0;font-family:"Barlow Condensed",sans-serif;font-size:40px;font-weight:700;
+    text-transform:uppercase;letter-spacing:.04em;line-height:1}
+  .legends-head p{margin:7px 0 0;color:var(--muted);font-size:15px}
+  .legend-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .legend-tile{background:var(--chip);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+  .legend-tile .lt-lbl{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.11em;
+    color:var(--gold-deep)}
+  .legend-tile .lt-val{font-family:"Barlow Condensed",sans-serif;font-size:44px;font-weight:700;
+    line-height:1.05;margin-top:6px;color:var(--brand2);font-variant-numeric:tabular-nums}
+  @media (prefers-color-scheme: dark){.legend-tile .lt-val{color:var(--gold)}}
+  .legend-tile .lt-who{font-weight:700;font-size:16.5px;margin-top:2px}
+  .legend-tile .lt-det{color:var(--muted);font-size:14.5px;line-height:1.45;margin-top:3px}
+  .legends-foot{margin-top:16px;text-align:center;color:var(--muted);font-size:15px}
+  .legends-foot strong{color:var(--ink)}
+  #panel-classifica.play .legends{animation:riseIn .55s cubic-bezier(.22,1,.36,1) .48s both}
+  #panel-classifica.play .legend-tile{animation:riseIn .5s cubic-bezier(.22,1,.36,1) both;
+    animation-delay:calc(560ms + var(--d,0ms))}
+
   /* ---------- Tabs Partite / Classifica ---------- */
   .tabs{position:sticky;top:10px;z-index:20;display:flex;gap:6px;margin-top:24px;
     background:var(--surface);border:1px solid var(--line);border-radius:999px;
@@ -477,6 +538,15 @@
     .podium-col.place-3 .podium-block{min-height:148px}
     .detail-body{padding:4px 12px 14px}
     .player-matches li{gap:8px;font-size:14.5px}
+    .countdown{padding:20px 18px 18px}
+    .cd-row{gap:16px}
+    .cd-title{font-size:30px}
+    .cd-units{width:100%}
+    .cd-unit{flex:1 1 0;min-width:0;padding:11px 6px 9px}
+    .cd-num{font-size:46px}
+    .legends{padding:18px 16px}
+    .legend-grid{grid-template-columns:1fr}
+    .legend-tile .lt-val{font-size:40px}
   }
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
@@ -652,6 +722,22 @@
     </div>
   </header>
 
+  <section class="countdown" aria-labelledby="cd-title">
+    <div class="cd-row">
+      <div>
+        <div class="cd-eyebrow">Countdown</div>
+        <div class="cd-title" id="cd-title">Prossimo <span class="gold-text">mercoledì</span></div>
+        <div class="cd-date" id="cdDate"></div>
+      </div>
+      <div class="cd-units" id="cdUnits" role="timer" aria-label="Tempo che manca al prossimo mercoledì">
+        <div class="cd-unit"><span class="cd-num gold-text" id="cdDays">–</span><span class="cd-lbl">Giorni</span></div>
+        <div class="cd-unit"><span class="cd-num gold-text" id="cdHours">–</span><span class="cd-lbl">Ore</span></div>
+        <div class="cd-unit"><span class="cd-num gold-text" id="cdMins">–</span><span class="cd-lbl">Minuti</span></div>
+      </div>
+    </div>
+    <div class="cd-foot" id="cdFoot">Si riparte nel <strong>2027</strong>: gambe riposate, scuse nuove. <strong>Ci vediamo in campo.</strong></div>
+  </section>
+
   <nav class="tabs" role="tablist" aria-label="Sezioni della pagina" data-active="partite">
     <span class="tab-indicator" aria-hidden="true"></span>
     <button class="tab" id="tab-partite" type="button" role="tab" aria-selected="true"
@@ -692,6 +778,7 @@
     </div>
     <div class="waiting" id="waiting" hidden></div>
     <p class="legend">G giocate · V vinte · N pareggi · P perse · % V vittorie. I numeri non mentono, i compagni sì.</p>
+    <div class="legends" id="legends" hidden aria-label="Leggende: i record storici"></div>
   </section>
 
   <section class="why" aria-labelledby="why-title">
@@ -908,6 +995,166 @@
           ' <span>· ' + p.played + '</span></button>';
       }).join("") + '</div>';
   }
+
+  // ---------- Countdown al prossimo mercoledì ----------
+  // Si riparte nel 2027: primo appuntamento mercoledì 6 gennaio 2027, la sera.
+  // Passata quella data, il countdown punta da solo ai mercoledì successivi.
+  (function(){
+    var BASE = new Date(2027, 0, 6, 21, 0, 0);
+    var WEEK = 7 * 24 * 60 * 60 * 1000;
+    var dateEl = document.getElementById("cdDate");
+    var unitsEl = document.getElementById("cdUnits");
+    var footEl = document.getElementById("cdFoot");
+    var fields = [
+      { el: document.getElementById("cdDays"),  value: null },
+      { el: document.getElementById("cdHours"), value: null },
+      { el: document.getElementById("cdMins"),  value: null }
+    ];
+    var longFmt = new Intl.DateTimeFormat("it-IT",
+      { weekday:"long", day:"numeric", month:"long", year:"numeric" });
+    var shownTarget = null;
+    function nextMatch(now){
+      if(now < BASE) return new Date(BASE.getTime());
+      var weeks = Math.floor((now - BASE) / WEEK) + 1;
+      var t = new Date(BASE.getTime());
+      t.setDate(t.getDate() + weeks * 7); // resta alle 21:00 anche col cambio d'ora
+      return t;
+    }
+    function pad(n){ return (n < 10 ? "0" : "") + n; }
+    function tick(){
+      var now = new Date();
+      var target = nextMatch(now);
+      if(!shownTarget || target.getTime() !== shownTarget.getTime()){
+        shownTarget = target;
+        dateEl.textContent = longFmt.format(target) + " · la sera";
+        if(now >= BASE){
+          footEl.innerHTML = "Ogni mercoledì sera, finché le gambe reggono. " +
+            "<strong>Ci vediamo in campo.</strong>";
+        }
+      }
+      var diff = Math.max(0, target - now);
+      var values = [
+        Math.floor(diff / 86400000),
+        Math.floor(diff / 3600000) % 24,
+        Math.floor(diff / 60000) % 60
+      ];
+      values.forEach(function(v, i){
+        if(fields[i].value === v) return;
+        var first = fields[i].value === null;
+        fields[i].value = v;
+        fields[i].el.textContent = i === 0 ? v : pad(v);
+        if(!first && !window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+          fields[i].el.classList.remove("tick");
+          void fields[i].el.offsetWidth;
+          fields[i].el.classList.add("tick");
+        }
+      });
+      unitsEl.setAttribute("aria-label",
+        "Mancano " + values[0] + " giorni, " + values[1] + " ore e " +
+        values[2] + " minuti al prossimo mercoledì");
+    }
+    tick();
+    setInterval(tick, 1000);
+  })();
+
+  // ---------- Leggende: record calcolati dalle partite vere ----------
+  (function(){
+    var legendsEl = document.getElementById("legends");
+    if(!legendsEl || !MATCHES.length) return;
+    // Esiti di ognuno in ordine cronologico, per le serie.
+    var seq = {};
+    MATCHES.slice().reverse().forEach(function(m){
+      var r = resultOf(m);
+      [["teamA", r === "A" ? "V" : (r === "B" ? "P" : "N")],
+       ["teamB", r === "B" ? "V" : (r === "A" ? "P" : "N")]].forEach(function(pair){
+        m[pair[0]].forEach(function(id){
+          if(!seq[id]) seq[id] = [];
+          seq[id].push(pair[1]);
+        });
+      });
+    });
+    function longestRun(id, outcome){
+      var best = 0, cur = 0;
+      seq[id].forEach(function(o){
+        cur = o === outcome ? cur + 1 : 0;
+        if(cur > best) best = cur;
+      });
+      return best;
+    }
+    function runIsOpen(id, outcome){
+      var s = seq[id], n = 0;
+      for(var i = s.length - 1; i >= 0 && s[i] === outcome; i--) n++;
+      return n > 0 && n === longestRun(id, outcome);
+    }
+    var byId = {};
+    players.forEach(function(p){ byId[p.id] = p; });
+    function recordHolder(score){
+      return players.slice().sort(function(a, b){
+        return score(b) - score(a) || b.won - a.won || a.name.localeCompare(b.name, "it");
+      })[0];
+    }
+    var streakMan = recordHolder(function(p){ return longestRun(p.id, "V"); });
+    var streak = longestRun(streakMan.id, "V");
+    var maxPlayed = Math.max.apply(null, players.map(function(p){ return p.played; }));
+    var everPresent = players.filter(function(p){ return p.played === maxPlayed; });
+    var bestPct = qualified[0];
+    var mostWins = recordHolder(function(p){ return p.won; });
+    var scored = MATCHES.filter(hasScore);
+    var goalFest = scored.slice().sort(function(a, b){
+      return (b.scoreA + b.scoreB) - (a.scoreA + a.scoreB);
+    })[0];
+    var blackMan = recordHolder(function(p){ return longestRun(p.id, "P"); });
+    var blackRun = longestRun(blackMan.id, "P");
+    var totalGoals = scored.reduce(function(sum, m){ return sum + m.scoreA + m.scoreB; }, 0);
+    var avgGoals = scored.length
+      ? (totalGoals / scored.length).toFixed(1).replace(".", ",") : "0";
+
+    var tiles = [
+      { lbl:"Vittorie consecutive", val:streak + " vittorie", who:streakMan.name,
+        det:"Di fila" + (runIsOpen(streakMan.id, "V")
+          ? ", e la serie è ancora aperta: chi lo ferma?" : ".") },
+      { lbl:"Presenze", val:maxPlayed + " su " + MATCHES.length,
+        who:everPresent.map(function(p){ return p.short; }).join(", "),
+        det:maxPlayed === MATCHES.length
+          ? "Mai saltato un mercoledì: i sempre presenti."
+          : "I più assidui del gruppo." },
+      { lbl:"Miglior percentuale", val:bestPct ? bestPct.winPct + "%" : "—",
+        who:bestPct ? bestPct.name : "Ancora nessuno",
+        det:bestPct
+          ? bestPct.won + " vittorie su " + bestPct.played + " partite, sopra le 5 presenze."
+          : "Serve superare le 5 presenze." },
+      { lbl:"Più vittorie", val:mostWins.won + " vittorie", who:mostWins.name,
+        det:"In " + mostWins.played + " partite giocate." },
+      { lbl:"Partita con più gol",
+        val:goalFest ? (goalFest.scoreA + goalFest.scoreB) + " gol" : "—",
+        who:goalFest ? "Squadra 1 " + goalFest.scoreA + "–" + goalFest.scoreB + " Squadra 2" : "—",
+        det:goalFest
+          ? detailDateFmt.format(new Date(goalFest.date + "T12:00:00")) +
+            (goalFest.date === MATCHES[MATCHES.length - 1].date
+              ? " · la prima partita di tutte, e già un festival." : ".")
+          : "" },
+      { lbl:"Serie nera", val:blackRun + " sconfitte", who:blackMan.name,
+        det:blackMan.won === 0
+          ? "Di fila, e ancora in cerca della prima vittoria. Coraggio, prima o poi tocca a tutti."
+          : "Di fila: il periodo da dimenticare." }
+    ];
+    legendsEl.hidden = false;
+    legendsEl.innerHTML =
+      '<div class="legends-head">' +
+        '<div class="legends-orn" aria-hidden="true"><i></i></div>' +
+        '<h3><span class="gold-text deep">Leggende</span></h3>' +
+        '<p>I record delle prime ' + MATCHES.length + ' partite · la bacheca del gruppo</p>' +
+      '</div>' +
+      '<div class="legend-grid">' + tiles.map(function(t, i){
+        return '<div class="legend-tile" style="--d:' + (i * 70) + 'ms">' +
+          '<div class="lt-lbl">' + t.lbl + '</div>' +
+          '<div class="lt-val">' + t.val + '</div>' +
+          '<div class="lt-who">' + t.who + '</div>' +
+          '<div class="lt-det">' + t.det + '</div></div>';
+      }).join("") + '</div>' +
+      '<p class="legends-foot"><strong>' + totalGoals + ' gol</strong> in ' + scored.length +
+        ' partite, ' + avgGoals + ' di media a sera. Roba da highlights.</p>';
+  })();
 
   // La ricerca trova un giocatore per nome completo, cognome o soprannome.
   function matchesQuery(id, q){
