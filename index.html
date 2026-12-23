@@ -994,10 +994,11 @@
   }
 
   // ---------- Countdown al prossimo mercoledì ----------
-  // Si riparte nel 2027: primo appuntamento mercoledì 6 gennaio 2027, la sera.
+  // Si riparte nel 2027: mercoledì 6 gennaio è festa (Epifania) e si salta,
+  // quindi primo appuntamento mercoledì 13 gennaio 2027, la sera.
   // Passata quella data, il countdown punta da solo ai mercoledì successivi.
   (function(){
-    var BASE = new Date(2027, 0, 6, 21, 0, 0);
+    var BASE = new Date(2027, 0, 13, 21, 0, 0);
     var WEEK = 7 * 24 * 60 * 60 * 1000;
     var dateEl = document.getElementById("cdDate");
     var unitsEl = document.getElementById("cdUnits");
