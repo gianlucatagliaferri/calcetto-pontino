@@ -26,13 +26,15 @@
   :root{
     --bg:#f6f0ec; --surface:#fffdfb; --surface2:#f3e7e2; --ink:#2b1218; --muted:#7c5a60;
     --line:#e6d3cf; --brand:#822433; --brand2:#9c2f42; --gold:#d9a441; --gold-ink:#3a2703;
-    --gold-deep:#a97b1f; --team-a:#a62b3f; --team-b:#2b5ea6; --chip:#f6ece8; --shadow:0 10px 30px rgba(90,20,35,.12);
+    --gold-deep:#a97b1f; --team-a:#a62b3f; --team-b:#2b5ea6; --chip:#f6ece8;
+    --win:#2f7d4f; --draw:#8a6d3b; --loss:#b03a48; --shadow:0 10px 30px rgba(90,20,35,.12);
   }
   @media (prefers-color-scheme: dark){
     :root{
       --bg:#160a0e; --surface:#221118; --surface2:#2e1820; --ink:#f7ecec;
       --muted:#c4a3a8; --line:#452430; --brand:#5c1420; --brand2:#c05268; --gold:#e3b34e; --gold-ink:#33240a;
-      --gold-deep:#e3b34e; --team-a:#ff8296; --team-b:#7db3f0; --chip:#2c161e; --shadow:0 10px 30px rgba(0,0,0,.4);
+      --gold-deep:#e3b34e; --team-a:#ff8296; --team-b:#7db3f0; --chip:#2c161e;
+      --win:#2e7d4f; --draw:#a97b1f; --loss:#c05268; --shadow:0 10px 30px rgba(0,0,0,.4);
     }
   }
   *{box-sizing:border-box}
@@ -44,7 +46,7 @@
 
   /* ---------- Hero ---------- */
   .hero{position:relative;overflow:hidden;color:#fdf3e7;border-radius:0 0 28px 28px;
-    padding:30px 22px 24px;margin:0 -18px;
+    padding:30px 22px 56px;margin:0 -18px;
     /* strisce da campo appena tagliato, in tonalità bordeaux */
     background:
       repeating-linear-gradient(90deg,rgba(255,255,255,.045) 0 76px,rgba(0,0,0,.05) 76px 152px),
@@ -64,6 +66,16 @@
     box-shadow:0 14px 34px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.25)}
   .ecg{display:block;width:min(540px,100%);height:26px;margin-top:12px}
   .arches{position:absolute;right:-30px;bottom:-6px;height:78%;opacity:.14;pointer-events:none}
+  /* pallone che rotola e rimbalza lungo il fondo dell'hero */
+  .hero-ball{position:absolute;right:26px;bottom:10px;width:42px;height:42px;color:var(--gold);
+    z-index:1;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35));
+    animation:heroBall 3.8s ease-in-out infinite alternate}
+  @keyframes heroBall{
+    0%{transform:translate(0,0) rotate(0deg)}
+    25%{transform:translate(-36px,-18px) rotate(-130deg)}
+    50%{transform:translate(-72px,0) rotate(-260deg)}
+    75%{transform:translate(-108px,-14px) rotate(-380deg)}
+    100%{transform:translate(-144px,0) rotate(-500deg)}}
   h1{font-family:"Barlow Condensed",sans-serif;font-size:clamp(40px,8vw,64px);line-height:.95;
     margin:16px 0 8px;text-transform:uppercase;letter-spacing:.01em;font-weight:700}
   h1 .accent{color:var(--gold)}
@@ -78,19 +90,28 @@
   /* ---------- Tabs Partite / Classifica ---------- */
   .tabs{position:sticky;top:10px;z-index:20;display:flex;gap:6px;margin-top:24px;
     background:var(--surface);border:1px solid var(--line);border-radius:999px;
-    padding:6px;box-shadow:var(--shadow)}
+    padding:6px;box-shadow:var(--shadow);isolation:isolate}
+  .tab-indicator{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 18px)/2);
+    border-radius:999px;background:var(--brand2);z-index:0;
+    transition:transform .38s cubic-bezier(.22,1,.36,1)}
+  .tabs[data-active="classifica"] .tab-indicator{transform:translateX(calc(100% + 6px))}
   .tab{flex:1 1 0;min-width:0;border:none;background:transparent;color:var(--muted);cursor:pointer;
     border-radius:999px;padding:12px 10px;font-family:"Barlow Condensed",sans-serif;
     font-size:24px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;line-height:1;
     display:inline-flex;align-items:center;justify-content:center;gap:9px;
-    transition:background .18s ease,color .18s ease}
+    position:relative;z-index:1;transition:color .25s ease,transform .15s ease}
   .tab .count{font-family:"Barlow",sans-serif;font-size:13px;font-weight:700;
     background:var(--chip);color:var(--muted);border-radius:999px;padding:3px 9px;line-height:1.2}
-  .tab[aria-selected="true"]{background:var(--brand2);color:#fff}
+  .tab[aria-selected="true"]{background:transparent;color:#fff}
   .tab[aria-selected="true"] .count{background:rgba(255,255,255,.22);color:#fff}
   .tab:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  .tab:active{transform:scale(.965)}
+  .tab .ico{transition:transform .3s ease}
+  .tab[aria-selected="true"] .ico{animation:tabPop .38s cubic-bezier(.22,1,.36,1)}
+  @keyframes tabPop{0%{transform:scale(.65) rotate(-14deg)}60%{transform:scale(1.2) rotate(7deg)}100%{transform:scale(1) rotate(0)}}
   @media (prefers-color-scheme: dark){
-    .tab[aria-selected="true"]{background:var(--gold);color:var(--gold-ink)}
+    .tab[aria-selected="true"]{background:transparent;color:var(--gold-ink)}
+    .tab-indicator{background:var(--gold)}
     .tab[aria-selected="true"] .count{background:rgba(0,0,0,.16);color:var(--gold-ink)}
   }
   @media (prefers-reduced-motion: reduce){.tab{transition:none}}
@@ -202,6 +223,92 @@
   .waiting .chip span{color:var(--muted);font-weight:500}
   .waiting .chip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
+  /* ---------- Transizione tra sezioni e card partite ---------- */
+  .panel-enter{animation:panelIn .34s ease both}
+  @keyframes panelIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .match.enter{animation:cardIn .52s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d,0ms)}
+  @keyframes cardIn{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+  .score .nums .goal{display:inline-block;min-width:.62em;text-align:center}
+
+  /* ---------- Podio animato ---------- */
+  .podium{margin:0 0 18px;background:linear-gradient(160deg,var(--surface2),var(--surface) 70%);
+    border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);
+    padding:18px 18px 0;overflow:hidden}
+  .podium-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
+  .podium-head h3{margin:0;font-family:"Barlow Condensed",sans-serif;font-size:27px;
+    text-transform:uppercase;letter-spacing:.02em;line-height:1}
+  .podium-head span{color:var(--muted);font-size:13.5px;font-weight:600}
+  .podium-cols{display:grid;grid-template-columns:1fr 1.08fr 1fr;align-items:end;gap:10px;
+    max-width:640px;margin:0 auto}
+  .podium-col{text-align:center;min-width:0}
+  .podium-ball{width:34px;height:34px;color:var(--gold-deep);margin:0 auto 7px;display:block}
+  .podium-col.place-1 .podium-ball{width:43px;height:43px;color:var(--gold)}
+  .podium-block{border-radius:16px 16px 0 0;padding:15px 8px 13px;color:#fdf3e7;
+    display:flex;flex-direction:column;align-items:center;gap:2px;transform-origin:bottom}
+  .podium-col.place-1 .podium-block{min-height:216px;background:linear-gradient(180deg,#9c2f42,var(--brand) 78%)}
+  .podium-col.place-2 .podium-block{min-height:190px;background:linear-gradient(180deg,#8d6a72,#6e4a52 82%)}
+  .podium-col.place-3 .podium-block{min-height:168px;background:linear-gradient(180deg,#c08c35,#96691c 84%)}
+  .podium-name{font-weight:700;font-size:16px;line-height:1.18}
+  .podium-rank{font-family:"Barlow Condensed",sans-serif;font-size:56px;font-weight:700;line-height:1;margin-top:auto}
+  .podium-rank sup{font-size:26px}
+  .podium-col.place-1 .podium-rank{color:var(--gold)}
+  .podium-pct{font-weight:800;font-size:16px}
+  .podium-record{font-size:13.5px;opacity:.88;font-variant-numeric:tabular-nums}
+  .podium.play .podium-head{animation:panelIn .4s ease both}
+  .podium.play .podium-block{animation:podiumGrow .72s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d,0ms)}
+  .podium.play .podium-ball{animation:podiumBall .66s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(var(--d,0ms) + 160ms)}
+  @keyframes podiumGrow{from{transform:scaleY(.1);opacity:0}to{transform:scaleY(1);opacity:1}}
+  @keyframes podiumBall{0%{transform:translateY(-30px) scale(.55) rotate(-40deg);opacity:0}
+    62%{transform:translateY(4px) scale(1.06) rotate(8deg);opacity:1}
+    100%{transform:none;opacity:1}}
+
+  /* ---------- Classifica: forma, righe in sequenza, accordion ---------- */
+  #standings.play tr.player-row td{animation:rowIn .45s ease both;animation-delay:var(--d,0ms)}
+  @keyframes rowIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  tr.player-row.expanded{background:var(--surface2)}
+  .player-toggle{min-height:0;border:none;background:transparent;color:inherit;cursor:pointer;
+    padding:2px 0;font:inherit;font-weight:600;text-align:left;
+    display:inline-flex;align-items:center;gap:7px;max-width:100%}
+  .player-toggle:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:6px}
+  .chevron{width:7px;height:7px;flex:none;border-right:2px solid var(--muted);
+    border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .3s ease}
+  tr.player-row.expanded .chevron{transform:rotate(225deg)}
+  .form{display:flex;gap:4px;margin-top:6px}
+  .form i{width:19px;height:19px;border-radius:50%;display:grid;place-items:center;
+    font-style:normal;font-size:10.5px;font-weight:800;color:#fff}
+  .form i.v{background:var(--win)} .form i.n{background:var(--draw)} .form i.p{background:var(--loss)}
+  tr.detail-row td{padding:0;border-bottom:1px solid transparent}
+  tr.detail-row.open td{border-bottom-color:var(--line)}
+  .detail-inner{display:grid;grid-template-rows:0fr;visibility:hidden;
+    transition:grid-template-rows .38s cubic-bezier(.22,1,.36,1),visibility .38s}
+  tr.detail-row.open .detail-inner{grid-template-rows:1fr;visibility:visible}
+  .detail-clip{overflow:hidden;min-height:0}
+  .detail-body{padding:4px 16px 16px 60px;border-radius:0 0 14px 14px}
+  tr.detail-row.celebrate .detail-body{animation:celebrateGlow 1.05s ease both}
+  @keyframes celebrateGlow{
+    0%{box-shadow:inset 0 0 0 2px var(--gold),inset 0 0 38px rgba(217,164,65,.55)}
+    100%{box-shadow:inset 0 0 0 0 transparent,inset 0 0 0 rgba(217,164,65,0)}}
+  .player-matches{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .player-matches li{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    background:var(--chip);border-radius:12px;padding:9px 12px;font-size:15px}
+  .pm-date{font-weight:600}
+  .pm-date::first-letter{text-transform:uppercase}
+  .pm-team{color:var(--muted)}
+  .pm-score{margin-left:auto;font-family:"Barlow Condensed",sans-serif;font-size:23px;
+    font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+  .outcome{border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:800;
+    text-transform:uppercase;letter-spacing:.04em;color:#fff}
+  .outcome.v{background:var(--win)} .outcome.n{background:var(--draw)} .outcome.p{background:var(--loss)}
+  .confetti{position:fixed;z-index:80;pointer-events:none}
+  .confetti i{position:absolute;left:0;top:0;width:7px;height:11px;border-radius:2px;background:var(--gold);
+    animation:confettiPop .92s cubic-bezier(.17,.67,.35,1) forwards}
+  @keyframes confettiPop{
+    0%{transform:translate(0,0) rotate(0deg);opacity:1}
+    100%{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+  .comment-btn:active,.waiting .chip:active{transform:scale(.95)}
+  .waiting .chip{transition:transform .15s ease}
+  .comment-btn{transition:transform .15s ease,background .18s ease,color .18s ease}
+
   .why{margin-top:36px;background:linear-gradient(160deg,var(--surface2),var(--surface) 65%);border:1px solid var(--line);
     border-radius:20px;box-shadow:var(--shadow);padding:20px 22px}
   .why h2{font-size:28px;margin-bottom:10px}
@@ -215,7 +322,7 @@
   footer strong{color:var(--ink)}
   @media (max-width:560px){
     .totals{grid-template-columns:repeat(2,1fr)}
-    .hero{padding:30px 18px 26px}
+    .hero{padding:30px 18px 54px}
     .crest{width:76px;height:76px;border-radius:18px}
     .arches{display:none}
     td.pname{font-size:15px}
@@ -229,8 +336,25 @@
     .tab .count{padding:2px 7px;font-size:12px}
     .lineup h3{font-size:12px;white-space:nowrap}
     .match-date .n{white-space:nowrap}
+    .hero-ball{width:36px;height:36px;right:20px}
+    .podium{padding:15px 12px 0}
+    .podium-cols{gap:7px}
+    .podium-ball{width:29px;height:29px}
+    .podium-col.place-1 .podium-ball{width:36px;height:36px}
+    .podium-name{font-size:14px}
+    .podium-rank{font-size:44px}
+    .podium-col.place-1 .podium-block{min-height:192px}
+    .podium-col.place-2 .podium-block{min-height:168px}
+    .podium-col.place-3 .podium-block{min-height:148px}
+    .detail-body{padding:4px 12px 14px}
+    .player-matches li{gap:8px;font-size:14.5px}
   }
-  @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation-duration:.01ms !important;animation-delay:0ms !important;
+      animation-iteration-count:1 !important;transition-duration:.01ms !important}
+    .hero-ball{animation:none}
+  }
 </style>
 </head>
 <body>
@@ -277,6 +401,7 @@
         <path d="M5 108 H295"/>
       </g>
     </svg>
+    <svg class="hero-ball" aria-hidden="true" focusable="false"><use href="#icon-ball"/></svg>
     <div class="hero-inner">
       <span class="kicker"><span class="dot"></span>Medicina · Polo Pontino · il mercoledì sera</span>
       <div class="hero-top">
@@ -295,7 +420,8 @@
     </div>
   </header>
 
-  <nav class="tabs" role="tablist" aria-label="Sezioni della pagina">
+  <nav class="tabs" role="tablist" aria-label="Sezioni della pagina" data-active="partite">
+    <span class="tab-indicator" aria-hidden="true"></span>
     <button class="tab" id="tab-partite" type="button" role="tab" aria-selected="true"
       aria-controls="panel-partite"><svg class="ico" aria-hidden="true"><use href="#icon-ball"/></svg>Partite <span class="count" id="countPartite"></span></button>
     <button class="tab" id="tab-classifica" type="button" role="tab" aria-selected="false"
@@ -314,6 +440,7 @@
 
   <section id="panel-classifica" role="tabpanel" aria-labelledby="tab-classifica" hidden>
     <p class="sec-sub">Solo chi c'è quasi sempre: più di 5 presenze. Tocca un nome e vedi le sue partite — e le sue scuse.</p>
+    <div class="podium" id="podium" hidden aria-label="Podio: i primi tre in classifica"></div>
     <div class="totals" id="totals" aria-label="Numeri complessivi"></div>
     <div class="table-card">
       <table>
@@ -438,6 +565,16 @@
     return Object.keys(map).map(function(k){
       var p = map[k];
       p.winPct = p.played ? Math.round(p.won / p.played * 100) : 0;
+      // Forma: esiti delle ultime 5 partite, dalla più vecchia alla più recente.
+      p.form = MATCHES.slice().reverse().filter(function(m){
+        return m.teamA.indexOf(p.id) !== -1 || m.teamB.indexOf(p.id) !== -1;
+      }).map(function(m){
+        var r = resultOf(m);
+        if(r === "draw") return "N";
+        var won = (r === "A" && m.teamA.indexOf(p.id) !== -1) ||
+                  (r === "B" && m.teamB.indexOf(p.id) !== -1);
+        return won ? "V" : "P";
+      }).slice(-5);
       return p;
     }).sort(function(a,b){
       return b.winPct - a.winPct || b.won - a.won || b.played - a.played || a.name.localeCompare(b.name,"it");
@@ -462,14 +599,71 @@
     return '<div class="total"><div class="num">' + t[0] + '</div><div class="lbl">' + t[1] + '</div></div>';
   }).join("");
 
+  var dateFmt = new Intl.DateTimeFormat("it-IT",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+  var detailDateFmt = new Intl.DateTimeFormat("it-IT",{day:"numeric",month:"short",year:"numeric"});
+
+  // Podio dei primi tre: ordine visivo 2° - 1° - 3°, il vincitore entra per ultimo.
+  var podiumEl = document.getElementById("podium");
+  if(qualified.length){
+    podiumEl.hidden = false;
+    var podiumOrder = [1,0,2].filter(function(i){ return qualified[i]; });
+    var podiumDelays = {1:260, 2:0, 3:130};
+    podiumEl.innerHTML =
+      '<div class="podium-head"><h3>Il podio</h3><span>percentuale di vittorie</span></div>' +
+      '<div class="podium-cols">' + podiumOrder.map(function(i){
+        var p = qualified[i], place = i + 1;
+        return '<div class="podium-col place-' + place + '" style="--d:' + podiumDelays[place] + 'ms">' +
+          '<svg class="podium-ball" aria-hidden="true"><use href="#icon-ball"/></svg>' +
+          '<div class="podium-block">' +
+            '<span class="podium-name">' + p.name + '</span>' +
+            '<span class="podium-rank">' + place + '<sup>°</sup></span>' +
+            '<span class="podium-pct">' + p.winPct + '% vittorie</span>' +
+            '<span class="podium-record">' + p.won + 'V · ' + p.drawn + 'N · ' + p.lost + 'P</span>' +
+          '</div></div>';
+      }).join("") + '</div>';
+  }
+
+  // Le partite di un giocatore, dalla più recente, con il suo esito.
+  function playerMatches(id){
+    return MATCHES.filter(function(m){
+      return m.teamA.indexOf(id) !== -1 || m.teamB.indexOf(id) !== -1;
+    }).map(function(m){
+      var inA = m.teamA.indexOf(id) !== -1;
+      var r = resultOf(m);
+      var outcome = r === "draw" ? {cls:"n", label:"Pareggio"}
+        : ((r === "A") === inA ? {cls:"v", label:"Vinta"} : {cls:"p", label:"Persa"});
+      return {
+        date: m.date,
+        team: inA ? "Squadra 1" : "Squadra 2",
+        score: hasScore(m)
+          ? (inA ? m.scoreA : m.scoreB) + "–" + (inA ? m.scoreB : m.scoreA)
+          : "—",
+        cls: outcome.cls, label: outcome.label
+      };
+    });
+  }
+
   var standingsEl = document.getElementById("standings");
   standingsEl.innerHTML = qualified.length ? qualified.map(function(p,i){
-    return '<tr data-id="' + p.id + '" tabindex="0" role="button" aria-label="Mostra le partite di ' + p.name + '"' +
-      (i < 3 ? ' class="top"' : '') + '>' +
+    var form = '<span class="form" role="img" title="Ultime partite: ' + p.form.join(" ") + '"' +
+      ' aria-label="Forma recente, dalla più vecchia alla più recente: ' + p.form.join(", ") + '">' +
+      p.form.map(function(f){ return '<i class="' + f.toLowerCase() + '">' + f + '</i>'; }).join("") + '</span>';
+    var detail = '<tr class="detail-row" id="detail-' + p.id + '"><td colspan="7">' +
+      '<div class="detail-inner"><div class="detail-clip"><div class="detail-body">' +
+      '<ul class="player-matches">' + playerMatches(p.id).map(function(m){
+        return '<li><span class="pm-date">' + detailDateFmt.format(new Date(m.date + "T12:00:00")) + '</span>' +
+          '<span class="pm-team">' + m.team + '</span>' +
+          '<span class="pm-score">' + m.score + '</span>' +
+          '<span class="outcome ' + m.cls + '">' + m.label + '</span></li>';
+      }).join("") + '</ul></div></div></div></td></tr>';
+    return '<tr class="player-row' + (i < 3 ? ' top' : '') + '" data-id="' + p.id + '"' +
+      ' style="--d:' + (i * 55) + 'ms">' +
       '<td class="rank">' + (i+1) + '</td>' +
-      '<td class="pname">' + p.name + '</td>' +
+      '<td class="pname"><button type="button" class="player-toggle" aria-expanded="false"' +
+        ' aria-controls="detail-' + p.id + '" aria-label="Mostra le partite di ' + p.name + '">' +
+        '<span>' + p.name + '</span><span class="chevron" aria-hidden="true"></span></button>' + form + '</td>' +
       '<td>' + p.played + '</td><td>' + p.won + '</td><td>' + p.drawn + '</td><td>' + p.lost + '</td>' +
-      '<td class="pct">' + p.winPct + '%<span class="bar"><i style="width:' + p.winPct + '%"></i></span></td></tr>';
+      '<td class="pct">' + p.winPct + '%<span class="bar"><i style="width:' + p.winPct + '%"></i></span></td></tr>' + detail;
   }).join("") : '<tr><td colspan="7" style="padding:22px 16px;color:var(--muted)">Ancora nessuno con più di 5 presenze: venite più spesso, dai.</td></tr>';
 
   var waitingEl = document.getElementById("waiting");
@@ -482,7 +676,6 @@
       }).join("") + '</div>';
   }
 
-  var dateFmt = new Intl.DateTimeFormat("it-IT",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
   // La ricerca trova un giocatore per nome completo, cognome o soprannome.
   function matchesQuery(id, q){
     if(!q) return false;
@@ -506,13 +699,32 @@
   var searchEl = document.getElementById("search");
   var resetBtn = document.getElementById("reset");
 
-  function renderMatches(filter){
+  var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // Il risultato si compone contando i gol da zero, in sequenza con le card.
+  function countGoals(){
+    if(reducedMotion) return;
+    Array.prototype.forEach.call(matchesEl.querySelectorAll(".goal"), function(el){
+      var target = parseInt(el.getAttribute("data-goal"), 10);
+      var delay = parseInt(el.getAttribute("data-delay"), 10) || 0;
+      var duration = 520, start = null;
+      function step(now){
+        if(start === null) start = now;
+        var t = (now - start - delay) / duration;
+        if(t < 0){ requestAnimationFrame(step); return; }
+        if(t >= 1){ el.textContent = target; return; }
+        el.textContent = Math.round(target * (1 - Math.pow(1 - t, 3)));
+        requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  }
+  function renderMatches(filter, animate){
     var q = (filter || "").trim().toLowerCase();
     var shown = MATCHES.filter(function(m){
       if(!q) return true;
       return m.teamA.concat(m.teamB).some(function(id){ return matchesQuery(id, q); });
     });
-    matchesEl.innerHTML = shown.map(function(m){
+    matchesEl.innerHTML = shown.map(function(m, mi){
       var idx = MATCHES.length - MATCHES.indexOf(m);
       var r = resultOf(m);
       var aWins = r === "A", bWins = r === "B";
@@ -520,15 +732,22 @@
       var d = new Date(m.date + "T12:00:00");
       var head;
       if(hasScore(m)){
+        var counting = animate && !reducedMotion;
         head = '<div class="score"><span class="team-tag a">Squadra 1</span>' +
-          '<span class="nums">' + m.scoreA + '<span class="sep">–</span>' + m.scoreB + '</span>' +
+          '<span class="nums" aria-label="Risultato ' + m.scoreA + ' a ' + m.scoreB + '">' +
+          '<span class="goal" aria-hidden="true" data-goal="' + m.scoreA + '" data-delay="' + (mi * 50) + '">' +
+            (counting ? 0 : m.scoreA) + '</span>' +
+          '<span class="sep" aria-hidden="true">–</span>' +
+          '<span class="goal" aria-hidden="true" data-goal="' + m.scoreB + '" data-delay="' + (mi * 50) + '">' +
+            (counting ? 0 : m.scoreB) + '</span></span>' +
           '<span class="team-tag b">Squadra 2</span></div>';
       } else {
         head = aWins ? '<div class="winner-banner a">La spunta la Squadra 1</div>'
              : bWins ? '<div class="winner-banner b">La spunta la Squadra 2</div>'
              : '<div class="winner-banner x">Pareggio, pace per tutti</div>';
       }
-      return '<article class="match ' + cls + '">' +
+      return '<article class="match ' + cls + (animate ? ' enter' : '') + '"' +
+        (animate ? ' style="--d:' + (mi * 50) + 'ms"' : '') + '>' +
         '<div class="match-date"><span class="d">' + dateFmt.format(d) + '</span>' +
         '<span class="n">#' + idx + ' · calcio a ' + m.teamA.length + '</span></div>' +
         head +
@@ -556,6 +775,7 @@
       row.classList.toggle("selected", !!q && !!p &&
         (p.full.toLowerCase() === q || p.short.toLowerCase() === q));
     });
+    if(animate) countGoals();
   }
 
   document.getElementById("countPartite").textContent = MATCHES.length;
@@ -576,10 +796,25 @@
       tabs[k].btn.tabIndex = active ? 0 : -1;
       tabs[k].panel.hidden = !active;
     });
+    tabsEl.dataset.active = name;
+    var panel = tabs[name].panel;
+    panel.classList.remove("panel-enter");
+    void panel.offsetWidth;
+    panel.classList.add("panel-enter");
+    if(name === "classifica") playClassifica();
+    if(name === "partite") renderMatches(searchEl.value, true);
     if(focusBtn) tabs[name].btn.focus();
     try { history.replaceState(null, "", "#" + name); } catch(e) {}
   }
   var tabsEl = document.querySelector(".tabs");
+  // Podio e righe della classifica ripartono a ogni apertura della sezione.
+  function playClassifica(){
+    [podiumEl, standingsEl].forEach(function(el){
+      el.classList.remove("play");
+      void el.offsetWidth;
+      el.classList.add("play");
+    });
+  }
   Object.keys(tabs).forEach(function(name){
     tabs[name].btn.addEventListener("click", function(){
       showTab(name);
@@ -595,7 +830,7 @@
   });
   if(location.hash === "#classifica") showTab("classifica");
 
-  renderMatches("");
+  renderMatches("", currentTab === "partite");
 
   // Tasto "Commento": apre e richiude la nota della partita.
   matchesEl.addEventListener("click", function(e){
@@ -607,10 +842,10 @@
     var panel = document.getElementById("note-" + date);
     if(panel) panel.hidden = !openNotes[date];
   });
-  searchEl.addEventListener("input", function(){ renderMatches(searchEl.value); });
+  searchEl.addEventListener("input", function(){ renderMatches(searchEl.value, false); });
   resetBtn.addEventListener("click", function(){
     searchEl.value = "";
-    renderMatches("");
+    renderMatches("", true);
     searchEl.focus();
   });
   function pickPlayer(id){
@@ -618,23 +853,66 @@
     if(searchEl.value.trim().toLowerCase() === name.toLowerCase()){
       searchEl.value = ""; renderMatches("");
     } else {
-      searchEl.value = name; renderMatches(name);
+      searchEl.value = name;
       showTab("partite");
       window.scrollTo({top: 0, behavior: "smooth"});
     }
   }
+  // Coriandoli dorati sobri quando si espande il primo in classifica.
+  function spawnConfetti(row){
+    if(reducedMotion) return;
+    var rect = row.getBoundingClientRect();
+    var box = document.createElement("div");
+    box.className = "confetti";
+    box.setAttribute("aria-hidden", "true");
+    box.style.left = (rect.left + rect.width / 2) + "px";
+    box.style.top = (rect.top + 8) + "px";
+    var colors = ["#d9a441", "#9c2f42", "#e3b34e", "#fdf3e7"];
+    for(var i = 0; i < 18; i++){
+      var piece = document.createElement("i");
+      var angle = (-165 + Math.random() * 150) * Math.PI / 180;
+      var dist = 55 + Math.random() * 85;
+      piece.style.setProperty("--x", Math.round(Math.cos(angle) * dist) + "px");
+      piece.style.setProperty("--y", Math.round(Math.sin(angle) * dist + 78) + "px");
+      piece.style.setProperty("--r", Math.round(Math.random() * 540 - 270) + "deg");
+      piece.style.background = colors[i % colors.length];
+      if(i % 3 === 0) piece.style.borderRadius = "50%";
+      piece.style.animationDelay = Math.round(Math.random() * 80) + "ms";
+      box.appendChild(piece);
+    }
+    document.body.appendChild(box);
+    setTimeout(function(){ box.remove(); }, 1150);
+  }
+  function closePlayerRows(){
+    Array.prototype.forEach.call(standingsEl.querySelectorAll("tr.player-row.expanded"), function(row){
+      row.classList.remove("expanded");
+      row.querySelector(".player-toggle").setAttribute("aria-expanded", "false");
+      var detail = document.getElementById("detail-" + row.getAttribute("data-id"));
+      if(detail) detail.classList.remove("open");
+    });
+  }
   standingsEl.addEventListener("click", function(e){
-    var row = e.target.closest("tr[data-id]");
-    if(row) pickPlayer(row.getAttribute("data-id"));
+    var row = e.target.closest("tr.player-row[data-id]");
+    if(!row) return;
+    var id = row.getAttribute("data-id");
+    var opening = !row.classList.contains("expanded");
+    closePlayerRows();
+    if(!opening) return;
+    var detail = document.getElementById("detail-" + id);
+    row.classList.add("expanded");
+    row.querySelector(".player-toggle").setAttribute("aria-expanded", "true");
+    if(detail) detail.classList.add("open");
+    if(qualified.length && id === qualified[0].id && detail){
+      detail.classList.remove("celebrate");
+      void detail.offsetWidth;
+      detail.classList.add("celebrate");
+      spawnConfetti(row);
+      setTimeout(function(){ detail.classList.remove("celebrate"); }, 1150);
+    }
   });
   waitingEl.addEventListener("click", function(e){
     var chip = e.target.closest("button[data-id]");
     if(chip) pickPlayer(chip.getAttribute("data-id"));
-  });
-  standingsEl.addEventListener("keydown", function(e){
-    if(e.key !== "Enter" && e.key !== " ") return;
-    var row = e.target.closest("tr[data-id]");
-    if(row){ e.preventDefault(); pickPlayer(row.getAttribute("data-id")); }
   });
 </script>
 </body>
