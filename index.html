@@ -66,16 +66,30 @@
     box-shadow:0 14px 34px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.25)}
   .ecg{display:block;width:min(540px,100%);height:26px;margin-top:12px}
   .arches{position:absolute;right:-30px;bottom:-6px;height:78%;opacity:.14;pointer-events:none}
-  /* pallone che rotola e rimbalza lungo il fondo dell'hero */
-  .hero-ball{position:absolute;right:26px;bottom:10px;width:42px;height:42px;color:var(--gold);
-    z-index:1;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35));
-    animation:heroBall 3.8s ease-in-out infinite alternate}
-  @keyframes heroBall{
-    0%{transform:translate(0,0) rotate(0deg)}
-    25%{transform:translate(-36px,-18px) rotate(-130deg)}
-    50%{transform:translate(-72px,0) rotate(-260deg)}
-    75%{transform:translate(-108px,-14px) rotate(-380deg)}
-    100%{transform:translate(-144px,0) rotate(-500deg)}}
+  /* Pallone vero che rotola sul fondo dell'hero: la corsa orizzontale e la
+     rotazione condividono durata e easing (rotola senza slittare), il
+     rimbalzo e l'ombra hanno il loro ritmo più breve e morbido. */
+  .hero-ball{position:absolute;right:34px;bottom:12px;width:48px;height:58px;
+    z-index:1;pointer-events:none;--ball-travel:-150px;--ball-spin:-360deg;
+    animation:ballTravel 3.6s ease-in-out infinite alternate}
+  @keyframes ballTravel{from{transform:translateX(0)}to{transform:translateX(var(--ball-travel))}}
+  .ball-shadow{position:absolute;left:50%;bottom:1px;width:42px;height:10px;margin-left:-21px;
+    border-radius:50%;background:radial-gradient(ellipse at center,rgba(20,4,8,.55),rgba(20,4,8,0) 68%);
+    animation:ballShadow 1.2s ease-in-out infinite}
+  @keyframes ballShadow{
+    0%,100%{transform:scaleX(1);opacity:.9}
+    50%{transform:scaleX(.56);opacity:.38}}
+  .ball-hop{position:absolute;left:0;top:0;width:48px;height:48px;transform-origin:50% 100%;
+    animation:ballHop 1.2s infinite}
+  @keyframes ballHop{
+    0%{transform:translateY(0) scale(1.07,.9);animation-timing-function:cubic-bezier(.25,.6,.35,1)}
+    16%{transform:translateY(-5px) scale(1,1)}
+    50%{transform:translateY(-20px) scale(.985,1.015);animation-timing-function:cubic-bezier(.55,0,.75,.45)}
+    84%{transform:translateY(-5px) scale(1,1)}
+    100%{transform:translateY(0) scale(1.07,.9)}}
+  .ball-spin{display:block;width:100%;height:100%;
+    animation:ballSpin 3.6s ease-in-out infinite alternate}
+  @keyframes ballSpin{from{transform:rotate(0deg)}to{transform:rotate(var(--ball-spin))}}
   h1{font-family:"Barlow Condensed",sans-serif;font-size:clamp(40px,8vw,64px);line-height:.95;
     margin:16px 0 8px;text-transform:uppercase;letter-spacing:.01em;font-weight:700}
   h1 .accent{color:var(--gold)}
@@ -92,8 +106,27 @@
     background:var(--surface);border:1px solid var(--line);border-radius:999px;
     padding:6px;box-shadow:var(--shadow);isolation:isolate}
   .tab-indicator{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 18px)/2);
-    border-radius:999px;background:var(--brand2);z-index:0;
-    transition:transform .38s cubic-bezier(.22,1,.36,1)}
+    border-radius:999px;background:var(--brand2);z-index:0;overflow:hidden;
+    transition:transform .55s cubic-bezier(.34,1.4,.4,1)}
+  .tab-indicator::after{content:"";position:absolute;top:0;bottom:0;left:0;width:45%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.38),transparent);
+    transform:translateX(-170%) skewX(-18deg)}
+  .tabs.switching .tab-indicator::after{animation:indicatorSheen .65s ease .05s both}
+  @keyframes indicatorSheen{to{transform:translateX(330%) skewX(-18deg)}}
+  /* Mini pallone che rotola sul bordo della barra, da una sezione all'altra */
+  .tab-ball{position:absolute;top:-11px;left:calc(25% - 10px);width:20px;height:20px;z-index:3;
+    pointer-events:none;transform-origin:50% 100%;
+    filter:drop-shadow(0 3px 3px rgba(60,10,20,.35));
+    transition:left .55s cubic-bezier(.34,1.35,.4,1)}
+  .tabs[data-active="classifica"] .tab-ball{left:calc(75% - 10px)}
+  .tab-ball svg{display:block;width:100%;height:100%;
+    transition:transform .55s cubic-bezier(.34,1.2,.4,1)}
+  .tab-ball.hop{animation:tabBallHop .55s ease both}
+  @keyframes tabBallHop{
+    0%{transform:translateY(0)}
+    42%{transform:translateY(-8px)}
+    72%{transform:translateY(1px) scale(1.08,.88)}
+    100%{transform:none}}
   .tabs[data-active="classifica"] .tab-indicator{transform:translateX(calc(100% + 6px))}
   .tab{flex:1 1 0;min-width:0;border:none;background:transparent;color:var(--muted);cursor:pointer;
     border-radius:999px;padding:12px 10px;font-family:"Barlow Condensed",sans-serif;
@@ -224,8 +257,31 @@
   .waiting .chip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 
   /* ---------- Transizione tra sezioni e card partite ---------- */
-  .panel-enter{animation:panelIn .34s ease both}
   @keyframes panelIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  /* Cambio sezione: la scena uscente scivola via sfumando, la nuova entra
+     dal lato verso cui si sta andando, con un filo di sfocatura iniziale. */
+  .panel-leave-left{animation:panelLeaveLeft .21s ease-in both}
+  .panel-leave-right{animation:panelLeaveRight .21s ease-in both}
+  @keyframes panelLeaveLeft{to{opacity:0;transform:translateX(-34px) scale(.995);filter:blur(2px)}}
+  @keyframes panelLeaveRight{to{opacity:0;transform:translateX(34px) scale(.995);filter:blur(2px)}}
+  .panel-enter-right{animation:panelEnterRight .52s cubic-bezier(.22,1,.36,1) both}
+  .panel-enter-left{animation:panelEnterLeft .52s cubic-bezier(.22,1,.36,1) both}
+  @keyframes panelEnterRight{
+    from{opacity:0;transform:translateX(46px) scale(.992);filter:blur(3px)}
+    55%{filter:blur(0)}
+    to{opacity:1;transform:none;filter:none}}
+  @keyframes panelEnterLeft{
+    from{opacity:0;transform:translateX(-46px) scale(.992);filter:blur(3px)}
+    55%{filter:blur(0)}
+    to{opacity:1;transform:none;filter:none}}
+  @keyframes riseIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  #panel-partite[class*="panel-enter"] .filterbar{animation:riseIn .45s cubic-bezier(.22,1,.36,1) .05s both}
+  #panel-classifica.play .sec-sub{animation:riseIn .45s cubic-bezier(.22,1,.36,1) both}
+  #panel-classifica.play .total{animation:riseIn .5s cubic-bezier(.22,1,.36,1) both;
+    animation-delay:calc(130ms + var(--d,0ms))}
+  #panel-classifica.play .table-card{animation:riseIn .55s cubic-bezier(.22,1,.36,1) .24s both}
+  #panel-classifica.play .waiting{animation:riseIn .5s cubic-bezier(.22,1,.36,1) .36s both}
+  #panel-classifica.play .legend{animation:riseIn .5s ease .42s both}
   .match.enter{animation:cardIn .52s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--d,0ms)}
   @keyframes cardIn{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
   .score .nums .goal{display:inline-block;min-width:.62em;text-align:center}
@@ -273,9 +329,9 @@
   .chevron{width:7px;height:7px;flex:none;border-right:2px solid var(--muted);
     border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .3s ease}
   tr.player-row.expanded .chevron{transform:rotate(225deg)}
-  .form{display:flex;gap:4px;margin-top:6px}
-  .form i{width:19px;height:19px;border-radius:50%;display:grid;place-items:center;
-    font-style:normal;font-size:10.5px;font-weight:800;color:#fff}
+  .form{display:flex;gap:3px;margin-top:5px}
+  .form i{width:13px;height:13px;border-radius:50%;display:grid;place-items:center;
+    font-style:normal;font-size:8px;font-weight:800;color:#fff}
   .form i.v{background:var(--win)} .form i.n{background:var(--draw)} .form i.p{background:var(--loss)}
   tr.detail-row td{padding:0;border-bottom:1px solid transparent}
   tr.detail-row.open td{border-bottom-color:var(--line)}
@@ -322,7 +378,7 @@
   footer strong{color:var(--ink)}
   @media (max-width:560px){
     .totals{grid-template-columns:repeat(2,1fr)}
-    .hero{padding:30px 18px 54px}
+    .hero{padding:30px 18px 86px}
     .crest{width:76px;height:76px;border-radius:18px}
     .arches{display:none}
     td.pname{font-size:15px}
@@ -336,7 +392,10 @@
     .tab .count{padding:2px 7px;font-size:12px}
     .lineup h3{font-size:12px;white-space:nowrap}
     .match-date .n{white-space:nowrap}
-    .hero-ball{width:36px;height:36px;right:20px}
+    .hero-ball{width:40px;height:50px;right:20px;bottom:10px;
+      --ball-travel:-104px;--ball-spin:-300deg}
+    .ball-hop{width:40px;height:40px}
+    .ball-shadow{width:36px;margin-left:-18px}
     .podium{padding:15px 12px 0}
     .podium-cols{gap:7px}
     .podium-ball{width:29px;height:29px}
@@ -353,18 +412,41 @@
     html{scroll-behavior:auto}
     *,*::before,*::after{animation-duration:.01ms !important;animation-delay:0ms !important;
       animation-iteration-count:1 !important;transition-duration:.01ms !important}
-    .hero-ball{animation:none}
+    .hero-ball,.ball-hop,.ball-spin,.ball-shadow,.tab-ball.hop{animation:none}
   }
 </style>
 </head>
 <body>
 <div class="wrap">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-    <symbol id="icon-ball" viewBox="0 0 24 24">
-      <circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
-      <path d="M12 7.6 15.9 10.4 14.4 15H9.6L8.1 10.4Z" fill="currentColor"/>
-      <path d="M12 2.8v4.8M20.6 8.6l-4.7 1.8M17.2 19.4 14.4 15M6.8 19.4 9.6 15M3.4 8.6l4.7 1.8"
-        fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+    <defs>
+      <radialGradient id="ballShade" cx="38%" cy="30%" r="78%">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0"/>
+        <stop offset="62%" stop-color="#1e1419" stop-opacity="0"/>
+        <stop offset="86%" stop-color="#1e1419" stop-opacity=".08"/>
+        <stop offset="100%" stop-color="#1e1419" stop-opacity=".3"/>
+      </radialGradient>
+      <clipPath id="ballClip"><circle cx="50" cy="50" r="46.5"/></clipPath>
+      <polygon id="ballPatch" points="36,-4 64,-4 60,12 50,20 40,12"/>
+    </defs>
+    <symbol id="icon-ball" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="47" fill="#fdfdfa"/>
+      <g clip-path="url(#ballClip)">
+        <g fill="#17171c">
+          <use href="#ballPatch"/>
+          <use href="#ballPatch" transform="rotate(72 50 50)"/>
+          <use href="#ballPatch" transform="rotate(144 50 50)"/>
+          <use href="#ballPatch" transform="rotate(216 50 50)"/>
+          <use href="#ballPatch" transform="rotate(288 50 50)"/>
+          <polygon points="50,33 66.2,44.7 60,63.8 40,63.8 33.8,44.7"/>
+        </g>
+        <path d="M50 33V20M66.2 44.7 79.5 40.4M60 63.8 68.2 75.1M40 63.8 31.8 75.1M33.8 44.7 20.5 40.4"
+          fill="none" stroke="#2a2a30" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="50" cy="50" r="47" fill="url(#ballShade)"/>
+        <ellipse cx="34" cy="27" rx="11" ry="6" fill="#ffffff" opacity=".38"
+          transform="rotate(-32 34 27)"/>
+      </g>
+      <circle cx="50" cy="50" r="47" fill="none" stroke="#17171c" stroke-width="3"/>
     </symbol>
     <symbol id="icon-note" viewBox="0 0 24 24">
       <path d="M6 3.5h11.5A1.5 1.5 0 0 1 19 5v14a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 19V5A1.5 1.5 0 0 1 6 3.5Z"
@@ -401,7 +483,10 @@
         <path d="M5 108 H295"/>
       </g>
     </svg>
-    <svg class="hero-ball" aria-hidden="true" focusable="false"><use href="#icon-ball"/></svg>
+    <div class="hero-ball" aria-hidden="true">
+      <span class="ball-shadow"></span>
+      <span class="ball-hop"><svg class="ball-spin" focusable="false"><use href="#icon-ball"/></svg></span>
+    </div>
     <div class="hero-inner">
       <span class="kicker"><span class="dot"></span>Medicina · Polo Pontino · il mercoledì sera</span>
       <div class="hero-top">
@@ -422,6 +507,7 @@
 
   <nav class="tabs" role="tablist" aria-label="Sezioni della pagina" data-active="partite">
     <span class="tab-indicator" aria-hidden="true"></span>
+    <span class="tab-ball" id="tabBall" aria-hidden="true"><svg focusable="false"><use href="#icon-ball"/></svg></span>
     <button class="tab" id="tab-partite" type="button" role="tab" aria-selected="true"
       aria-controls="panel-partite"><svg class="ico" aria-hidden="true"><use href="#icon-ball"/></svg>Partite <span class="count" id="countPartite"></span></button>
     <button class="tab" id="tab-classifica" type="button" role="tab" aria-selected="false"
@@ -595,8 +681,9 @@
     [players.length, "Giocatori"],
     [qualified.length, "In classifica"],
     [totalDraws, "Pareggi"]
-  ].map(function(t){
-    return '<div class="total"><div class="num">' + t[0] + '</div><div class="lbl">' + t[1] + '</div></div>';
+  ].map(function(t, i){
+    return '<div class="total" style="--d:' + (i * 60) + 'ms"><div class="num">' + t[0] +
+      '</div><div class="lbl">' + t[1] + '</div></div>';
   }).join("");
 
   var dateFmt = new Intl.DateTimeFormat("it-IT",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
@@ -786,30 +873,72 @@
     classifica: { btn: document.getElementById("tab-classifica"),
                   panel: document.getElementById("panel-classifica") }
   };
+  var tabsEl = document.querySelector(".tabs");
+  var tabBall = document.getElementById("tabBall");
+  var tabBallSvg = tabBall.querySelector("svg");
   var currentTab = "partite";
+  var tabReady = false, tabSwitching = false, ballAngle = 0;
+  var PANEL_CLASSES = ["panel-enter-left","panel-enter-right","panel-leave-left","panel-leave-right"];
+  function activatePanel(name, dir, animate){
+    var panel = tabs[name].panel;
+    panel.hidden = false;
+    PANEL_CLASSES.forEach(function(c){ panel.classList.remove(c); });
+    if(animate && !reducedMotion){
+      void panel.offsetWidth;
+      panel.classList.add(dir > 0 ? "panel-enter-right" : "panel-enter-left");
+    }
+    if(name === "classifica") playClassifica();
+    if(name === "partite") renderMatches(searchEl.value, true);
+  }
   function showTab(name, focusBtn){
     if(!tabs[name]) name = "partite";
+    if(tabSwitching) return;
+    if(tabReady && name === currentTab){
+      if(focusBtn) tabs[name].btn.focus();
+      return;
+    }
+    var dir = name === "classifica" ? 1 : -1;
+    var from = currentTab;
     currentTab = name;
     Object.keys(tabs).forEach(function(k){
       var active = k === name;
       tabs[k].btn.setAttribute("aria-selected", active ? "true" : "false");
       tabs[k].btn.tabIndex = active ? 0 : -1;
-      tabs[k].panel.hidden = !active;
     });
     tabsEl.dataset.active = name;
-    var panel = tabs[name].panel;
-    panel.classList.remove("panel-enter");
-    void panel.offsetWidth;
-    panel.classList.add("panel-enter");
-    if(name === "classifica") playClassifica();
-    if(name === "partite") renderMatches(searchEl.value, true);
     if(focusBtn) tabs[name].btn.focus();
     try { history.replaceState(null, "", "#" + name); } catch(e) {}
+    if(!tabReady || reducedMotion){
+      tabs[from].panel.hidden = true;
+      activatePanel(name, dir, false);
+      tabReady = true;
+      return;
+    }
+    // Il mini pallone rotola sul bordo della barra verso la nuova sezione,
+    // l'indicatore scivola elastico e la scena uscente lascia il posto.
+    ballAngle += dir * 540;
+    tabBallSvg.style.transform = "rotate(" + ballAngle + "deg)";
+    tabBall.classList.remove("hop");
+    void tabBall.offsetWidth;
+    tabBall.classList.add("hop");
+    tabsEl.classList.remove("switching");
+    void tabsEl.offsetWidth;
+    tabsEl.classList.add("switching");
+    var outPanel = tabs[from].panel;
+    PANEL_CLASSES.forEach(function(c){ outPanel.classList.remove(c); });
+    void outPanel.offsetWidth;
+    outPanel.classList.add(dir > 0 ? "panel-leave-left" : "panel-leave-right");
+    tabSwitching = true;
+    setTimeout(function(){
+      outPanel.hidden = true;
+      outPanel.classList.remove("panel-leave-left", "panel-leave-right");
+      tabSwitching = false;
+      activatePanel(name, dir, true);
+    }, 215);
   }
-  var tabsEl = document.querySelector(".tabs");
   // Podio e righe della classifica ripartono a ogni apertura della sezione.
   function playClassifica(){
-    [podiumEl, standingsEl].forEach(function(el){
+    [podiumEl, standingsEl, tabs.classifica.panel].forEach(function(el){
       el.classList.remove("play");
       void el.offsetWidth;
       el.classList.add("play");
